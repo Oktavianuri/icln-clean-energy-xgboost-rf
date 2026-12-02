@@ -1,0 +1,40 @@
+1. STATISTIK DESKRIPTIF & KORELASI PEARSON
+    Variabel     Mean    Std     Min Tanggal_Min      Max Tanggal_Max  Korelasi_Pearson_ke_Y
+  ICLN_Close  16.9365 4.0057 10.3404  2025-04-08  31.0973  2021-01-07                 1.0000
+   VIX_Index  19.3408 5.2877 11.8600  2024-05-21  52.3300  2025-04-08                 0.2685
+ US10Y_Yield   3.3704 1.1499  0.9550  2021-01-05   4.9880  2023-10-19                -0.8480
+  DXY_Dollar 100.9979 5.4332 89.4400  2021-01-05 114.1100  2022-09-27                -0.5725
+NatGas_Price   3.7936 1.7364  1.5750  2024-03-26   9.6800  2022-08-22                 0.3171
+   ICLN_Lag1  16.9447 4.0152 10.3404  2025-04-09  31.0973  2021-01-08                 0.9964
+
+2. KOMPARASI BASELINE & UJI ABLASI (TRAIN VS TEST)
+                             Skenario               Model  CV_RMSE_Mean  CV_RMSE_Std  RMSE_Train  MAE_Train  MAPE_Train_%  R2_Train  RMSE_Test  MAE_Test  MAPE_Test_%  R2_Test  Delta_RMSE  Delta_MAPE_%
+          Baseline Naif (Random Walk) Persistence (Y_t-1)           NaN          NaN      0.3664     0.2578        1.4066    0.9911     0.2047    0.1529       1.1222   0.9908      0.1617        0.2845
+                             Lag-Only       Random Forest        0.8689       0.5744      0.2793     0.2032        1.1084    0.9948     0.2661    0.2027       1.5066   0.9844      0.0132        0.3982
+                             Lag-Only             XGBoost        0.8594       0.5659      0.3306     0.2371        1.2932    0.9928     0.2749    0.2103       1.5858   0.9834      0.0557        0.2926
+               Utama (Lag1 + Makro t)       Random Forest        0.9001       0.6009      0.3083     0.2265        1.2480    0.9937     0.3063    0.2390       1.8298   0.9794      0.0020        0.5817
+               Utama (Lag1 + Makro t)             XGBoost        0.9860       0.5716      0.0720     0.0580        0.3355    0.9997     0.4144    0.3387       2.7182   0.9622      0.3425        2.3827
+Strict Forecasting (Lag1 + Makro t-1)       Random Forest        0.9268       0.6150      0.3161     0.2315        1.2732    0.9934     0.2830    0.2188       1.6585   0.9824      0.0331        0.3853
+Strict Forecasting (Lag1 + Makro t-1)             XGBoost        1.0174       0.6153      0.0018     0.0014        0.0081    1.0000     0.3151    0.2576       1.9894   0.9782      0.3133        1.9813
+
+3. VALIDASI SILANG PER FOLD (5-FOLD TIMESERIESSPLIT)
+                             Skenario         Model  Fold_1_RMSE  Fold_2_RMSE  Fold_3_RMSE  Fold_4_RMSE  Fold_5_RMSE  Mean_CV_RMSE  Std_CV_RMSE                                                                                                                                   Best_Params
+                             Lag-Only Random Forest       1.1469       0.4992       0.3786       1.8761       0.4438        0.8689       0.5744                                     {'max_depth': 8, 'max_features': 1.0, 'min_samples_leaf': 1, 'min_samples_split': 5, 'n_estimators': 100}
+                             Lag-Only       XGBoost       1.0730       0.5194       0.3974       1.8794       0.4278        0.8594       0.5659   {'colsample_bytree': 1.0, 'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 200, 'reg_alpha': 0.0, 'reg_lambda': 0.1, 'subsample': 0.8}
+               Utama (Lag1 + Makro t) Random Forest       1.0885       0.4485       0.4623       2.0017       0.4994        0.9001       0.6009                                     {'max_depth': 5, 'max_features': 1.0, 'min_samples_leaf': 1, 'min_samples_split': 2, 'n_estimators': 100}
+               Utama (Lag1 + Makro t)       XGBoost       1.1680       0.5095       0.6628       2.0292       0.5607        0.9860       0.5716 {'colsample_bytree': 1.0, 'learning_rate': 0.05, 'max_depth': 7, 'n_estimators': 200, 'reg_alpha': 0.01, 'reg_lambda': 0.1, 'subsample': 0.8}
+Strict Forecasting (Lag1 + Makro t-1) Random Forest       1.2502       0.4308       0.4468       1.9937       0.5125        0.9268       0.6150                                     {'max_depth': 5, 'max_features': 1.0, 'min_samples_leaf': 1, 'min_samples_split': 5, 'n_estimators': 100}
+Strict Forecasting (Lag1 + Makro t-1)       XGBoost       1.2687       0.5626       0.5175       2.1193       0.6187        1.0174       0.6153  {'colsample_bytree': 0.8, 'learning_rate': 0.2, 'max_depth': 7, 'n_estimators': 500, 'reg_alpha': 0.01, 'reg_lambda': 0.1, 'subsample': 0.8}
+
+4. FEATURE IMPORTANCE & PERMUTATION IMPORTANCE
+                             Skenario             Fitur  RF_MDI_%  XGB_Gain_%  RF_Perm_DeltaRMSE_Mean  RF_Perm_DeltaRMSE_Std  XGB_Perm_DeltaRMSE_Mean  XGB_Perm_DeltaRMSE_Std
+               Utama (Lag1 + Makro t)         ICLN_Lag1   99.3975     98.4210                  2.6427                 0.0885                   2.3869                  0.0839
+               Utama (Lag1 + Makro t)       US10Y_Yield    0.4512      1.1043                  0.0073                 0.0015                   0.0067                  0.0023
+               Utama (Lag1 + Makro t)        DXY_Dollar    0.0678      0.1624                  0.0072                 0.0010                   0.1015                  0.0087
+               Utama (Lag1 + Makro t)      NatGas_Price    0.0501      0.1586                  0.0013                 0.0005                  -0.0035                  0.0015
+               Utama (Lag1 + Makro t)         VIX_Index    0.0335      0.1537                  0.0020                 0.0006                   0.0092                  0.0022
+Strict Forecasting (Lag1 + Makro t-1)         ICLN_Lag1   99.3272     93.6027                  2.6999                 0.0895                   2.5212                  0.0844
+Strict Forecasting (Lag1 + Makro t-1)  US10Y_Yield_Lag1    0.5601      5.1407                  0.0011                 0.0005                   0.0600                  0.0089
+Strict Forecasting (Lag1 + Makro t-1) NatGas_Price_Lag1    0.0513      0.4289                  0.0013                 0.0002                   0.0049                  0.0047
+Strict Forecasting (Lag1 + Makro t-1)   DXY_Dollar_Lag1    0.0438      0.5635                  0.0052                 0.0007                   0.0332                  0.0047
+Strict Forecasting (Lag1 + Makro t-1)    VIX_Index_Lag1    0.0176      0.2641                  0.0008                 0.0006                   0.0123                  0.0073
